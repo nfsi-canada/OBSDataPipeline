@@ -505,7 +505,7 @@ def plot_psds(psds, freqs, outfile=None, outdir=None, trace_id=None, density=Tru
     return outfile
 
 
-def psd_plot(trace, outdir, win_len, overlap, sub_overlap=0.75, density=False, use_existing_plots=False):
+def psd_plot(trace, outdir, win_len, overlap, sub_overlap=0.75, density=False, db_lims=[None, None], use_existing_plots=False):
     """
     Plot PSDs of seismic data (as obspy.core.trace.Trace object). If the input trace is from a seismometer (channel code
     "H"), the returned plot will be in acceleration. Otherwise, the plot will be in sensor units (e.g. pressure).
@@ -538,23 +538,31 @@ def psd_plot(trace, outdir, win_len, overlap, sub_overlap=0.75, density=False, u
     # Calculate all PSDs
     apsds, vpsds, freqs, times, bin_v, bin_a = calc_psds(trace, win_len, overlap, sub_overlap, calc_acc=seismometer, binned=density)
 
-    # TODO: Update for changes to PPSD density plot routines (WILL NOT WORK RIGHT NOW!)
+    # TODO: Update for changes to PPSD density plot routines (WILL NOT WORK RIGHT NOW!) -> This may or may not be true?
     # Plot PSDs in sensor units (velocity or pressure)
     if not (use_existing_plots and os.path.isfile(psd_asis)):
-        if density:
-            psd_asis = plot_psds(bin_v, freqs, outfile=psd_asis, density=density, noise_models=False, db_lims=[-220, -40])
+        if db_lims[0] is None and db_lims[1] is None:
+            # TODO: Handle cases where only one of the limits is None
+            vel_db = [-220, -40]
         else:
-            psd_asis = plot_psds(vpsds, freqs, outfile=psd_asis, density=density, noise_models=False, db_lims=[-220, -40])
+            vel_db = db_lims
+        if density:
+            psd_asis = plot_psds(bin_v, freqs, outfile=psd_asis, density=density, noise_models=False, db_lims=vel_db)
+        else:
+            psd_asis = plot_psds(vpsds, freqs, outfile=psd_asis, density=density, noise_models=False, db_lims=vel_db)
 
     # Plot acceleration PSDs (if channel is a seismometer)
     if seismometer:
         if not (use_existing_plots and os.path.isfile(psd_a_plot)):
+            if db_lims[0] is None and db_lims[1] is None:
+                # TODO: Handle cases where only one of the limits is None
+                db_lims = [-200, -50]
             if density:
                 psd_a_plot = plot_psds(bin_a, freqs, outfile=psd_a_plot, density=density, noise_models=True, min_f=1e-3,
-                                     db_lims=[-200, -50])
+                                     db_lims=db_lims)
             else:
                 psd_a_plot = plot_psds(apsds, freqs, outfile=psd_a_plot, density=density, noise_models=True, min_f=1e-3,
-                                     db_lims=[-200, -50])
+                                     db_lims=db_lims)
 
         return psd_a_plot
 

@@ -469,7 +469,7 @@ def process(data_dir, obs_log, network_id, config, output_dir=None, metadata=Non
                             # TODO: Combine spectrogram and PSD creation to save runtime and memory (like when buffering)
                             # Spectrogram
                             trace_info['specLoc'] = [{
-                                'image': nf.plotting.spectrogram(tr, output_dir, spec_win, overlap, use_existing_plots),
+                                'image': nf.plotting.spectrogram(tr, output_dir, spec_win, overlap, slim=spec_lim, use_existing_plots=use_existing_plots),
                                 'start': tr.stats.starttime.strftime('%Y-%m-%d'),
                                 'end': tr.stats.endtime.strftime('%Y-%m-%d')
                             }]
@@ -478,7 +478,7 @@ def process(data_dir, obs_log, network_id, config, output_dir=None, metadata=Non
 
                             # Plot PSDs of data
                             trace_info['psdLoc'] = [{
-                                'image': nf.plotting.psd_plot(tr, output_dir, win_len, overlap, use_existing_plots, density=True),
+                                'image': nf.plotting.psd_plot(tr, output_dir, win_len, overlap, use_existing_plots=use_existing_plots, density=True, db_lims=spec_lim),
                                 'start': tr.stats.starttime.strftime('%Y-%m-%d'),
                                 'end': tr.stats.endtime.strftime('%Y-%m-%d')
                             }]
